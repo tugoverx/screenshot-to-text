@@ -70,7 +70,7 @@ screenshot-to-text/
 │   │   └── eng.traineddata.gz # English language data (offline)
 │   └── tesseract/
 │       ├── worker.min.js      # Tesseract worker script (offline)
-│       └── tesseract-core-*.wasm(.js)  # WASM OCR engine (offline)
+│       └── tesseract-core-simd-lstm.wasm.js  # WASM OCR engine (embedded, offline)
 ├── src/
 │   ├── components/App.tsx     # Popup UI (capture → crop → OCR → copy)
 │   ├── utils/capture.ts       # Tab capture + canvas cropping
