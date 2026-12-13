@@ -3,33 +3,83 @@
 @tailwind utilities;
 
 :root {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+
+  /* Design tokens — a restrained, instrument-panel palette. */
+  --bg: #0a0e14;
+  --surface: #11161f;
+  --surface-2: #161d28;
+  --border: #232c3a;
+  --border-strong: #2e3a4d;
+  --text: #e6edf6;
+  --text-dim: #8b98ab;
+  --text-faint: #5b6779;
+  --accent: #38e0c8;
+  --accent-dim: #1fb8a2;
+  --accent-glow: rgba(56, 224, 200, 0.14);
+  --danger: #f0616d;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
   min-width: 400px;
   min-height: 500px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--bg);
+  color: var(--text);
 }
 
-/* Slim scrollbar */
+/* Subtle top-light vignette for depth without a rainbow gradient. */
+.app-shell {
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(56, 224, 200, 0.08) 0%, transparent 55%),
+    var(--bg);
+}
+
+/* Slim, unobtrusive scrollbar. */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
-
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 3px;
+  background: var(--border-strong);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4a61;
+  background-clip: padding-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.5);
+/* Focus ring consistent with the accent. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.22s ease-out both;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70% { box-shadow: 0 0 0 10px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.8s ease-out infinite;
 }

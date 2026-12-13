@@ -30,6 +30,11 @@ export async function extractText(
     workerPath: chrome.runtime.getURL('tesseract/worker.min.js'),
     langPath: chrome.runtime.getURL('tessdata/'),
     corePath: chrome.runtime.getURL('tesseract/'),
+    // Spawn the worker as a real extension worker script instead of a blob URL.
+    // MV3 CSP forbids blob workers that `importScripts` the worker itself; a
+    // direct `new Worker(chrome.runtime.getURL(...))` is allowed and the worker's
+    // internal `importScripts` of the bundled WASM core is permitted under MV3.
+    workerBlobURL: false,
     logger: (m) => {
       if (onProgress && m.status) {
         onProgress({

@@ -118,7 +118,7 @@ export default function App() {
     if (!result) return;
     await navigator.clipboard.writeText(result.text);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setTimeout(() => setCopied(false), 1600);
   }, [result]);
 
   const handleDownload = useCallback(() => {
@@ -144,39 +144,60 @@ export default function App() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-br from-indigo-600 to-purple-700 text-white">
+    <div className="app-shell flex min-h-screen flex-col">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3">
-        <h1 className="text-base font-semibold tracking-tight">
-          📸 Screenshot to Text
-        </h1>
-        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium">
-          100% offline
+      <header className="flex items-center justify-between border-b border-border px-5 py-4">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent/15 text-accent">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <line x1="7" y1="12" x2="17" y2="12" />
+            </svg>
+          </span>
+          <div className="leading-tight">
+            <h1 className="text-[13px] font-semibold tracking-tight text-ink">Screenshot to Text</h1>
+            <p className="text-[10px] text-faint">Local OCR engine</p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-[10px] font-medium text-dim">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+          Offline
         </span>
       </header>
 
-      <main className="flex flex-1 flex-col gap-3 px-4 pb-4">
+      <main className="flex flex-1 flex-col px-5 py-5">
         {/* Idle state */}
         {stage === 'idle' && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-            <p className="text-sm text-white/80">
-              Capture your screen and extract text instantly.
-              <br />
-              Nothing leaves your device.
-            </p>
+          <div className="animate-fade-in flex flex-1 flex-col items-center justify-center gap-5 text-center">
+            <div className="grid h-16 w-16 place-items-center rounded-2xl border border-border bg-surface text-accent animate-pulse-ring">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-ink">Capture any region, get clean text</p>
+              <p className="max-w-[260px] text-xs leading-relaxed text-dim">
+                Everything runs on-device. No screenshots or text ever leave your machine.
+              </p>
+            </div>
             <button
               onClick={handleCapture}
-              className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-indigo-700 shadow-lg transition hover:bg-indigo-50 active:scale-95"
+              className="rounded-xl bg-accent px-6 py-2.5 text-sm font-semibold text-[#04241f] shadow-[0_8px_24px_-8px_var(--accent-glow)] transition hover:bg-accent-dim active:scale-[0.98]"
             >
-              Capture Screen
+              Capture screen
             </button>
           </div>
         )}
 
         {/* Captured: preview + region select */}
         {stage === 'captured' && imageDataUrl && (
-          <>
-            <div className="relative overflow-hidden rounded-xl border border-white/20 shadow-lg">
+          <div className="animate-fade-in flex flex-1 flex-col gap-4">
+            <div className="relative overflow-hidden rounded-xl border border-border bg-surface">
               <img
                 ref={previewRef}
                 src={imageDataUrl}
@@ -191,57 +212,61 @@ export default function App() {
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            {croppedDataUrl && (
+              <p className="text-[11px] text-accent">Region cropped — OCR will use only the selected area.</p>
+            )}
+
+            <div className="mt-auto grid grid-cols-2 gap-2">
               <button
                 onClick={() => setSelecting((s) => !s)}
-                className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                className={`rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${
                   selecting
-                    ? 'bg-amber-400 text-amber-950'
-                    : 'bg-white/15 hover:bg-white/25'
+                    ? 'border-accent bg-accent/15 text-accent'
+                    : 'border-border bg-surface text-dim hover:border-border-strong hover:text-ink'
                 }`}
               >
-                {selecting ? 'Drag to select…' : '✂️ Select region'}
+                {selecting ? 'Drag to select…' : 'Select region'}
               </button>
               {dragRect && dragRect.width > 4 && dragRect.height > 4 && (
                 <button
                   onClick={applyRegion}
-                  className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-emerald-950 transition hover:bg-emerald-400"
+                  className="rounded-lg border border-border bg-surface px-3 py-2.5 text-xs font-semibold text-dim transition hover:border-border-strong hover:text-ink"
                 >
                   Crop
                 </button>
               )}
               <button
                 onClick={handleOcr}
-                className="flex-1 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                className="col-span-2 rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-[#04241f] transition hover:bg-accent-dim active:scale-[0.98]"
               >
-                🔍 Extract text
+                Extract text
               </button>
               <button
                 onClick={reset}
-                className="rounded-lg bg-white/15 px-3 py-2 text-xs font-semibold transition hover:bg-white/25"
+                className="col-span-2 rounded-lg px-3 py-1.5 text-[11px] font-medium text-faint transition hover:text-dim"
               >
-                ↺
+                Start over
               </button>
             </div>
-            {croppedDataUrl && (
-              <p className="text-[11px] text-white/70">
-                Region cropped — OCR will use only the selected area.
-              </p>
-            )}
-          </>
+          </div>
         )}
 
         {/* OCR in progress */}
         {stage === 'ocr' && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
-            <p className="text-sm capitalize text-white/90">
-              {progress?.status ?? 'working'}…{' '}
-              {Math.round((progress?.progress ?? 0) * 100)}%
-            </p>
-            <div className="h-1.5 w-64 overflow-hidden rounded-full bg-white/20">
+          <div className="animate-fade-in flex flex-1 flex-col items-center justify-center gap-5">
+            <div className="relative grid h-14 w-14 place-items-center">
+              <span className="absolute inset-0 animate-spin rounded-full border-2 border-border border-t-accent" />
+              <span className="text-[11px] font-semibold text-accent">
+                {Math.round((progress?.progress ?? 0) * 100)}%
+              </span>
+            </div>
+            <div className="space-y-1 text-center">
+              <p className="text-sm font-medium capitalize text-ink">{progress?.status ?? 'working'}</p>
+              <p className="text-[11px] text-faint">Processing locally — no network access</p>
+            </div>
+            <div className="h-1 w-56 overflow-hidden rounded-full bg-surface-2">
               <div
-                className="h-full rounded-full bg-white transition-all"
+                className="h-full rounded-full bg-accent transition-all duration-200"
                 style={{ width: `${Math.round((progress?.progress ?? 0) * 100)}%` }}
               />
             </div>
@@ -250,47 +275,59 @@ export default function App() {
 
         {/* Result */}
         {stage === 'done' && result && (
-          <>
+          <div className="animate-fade-in flex flex-1 flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium text-dim">Extracted text</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] text-faint">
+                {Math.round(result.confidence)}% confidence
+              </span>
+            </div>
             <textarea
               readOnly
               value={result.text}
-              placeholder="No text found."
-              className="min-h-[220px] flex-1 resize-none rounded-xl border border-white/20 bg-white/10 p-3 font-mono text-xs leading-relaxed text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-white/40"
+              placeholder="No text found in this region."
+              className="min-h-[220px] flex-1 resize-none rounded-xl border border-border bg-surface p-3.5 font-mono text-xs leading-relaxed text-ink placeholder-faint focus:border-accent focus:outline-none"
             />
-            <div className="flex items-center justify-between text-[11px] text-white/70">
+            <div className="flex items-center justify-between text-[11px] text-faint">
               <span>{result.text.length} characters</span>
-              <span>confidence {Math.round(result.confidence)}%</span>
             </div>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={handleCopy}
-                className="flex-1 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                className="rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-[#04241f] transition hover:bg-accent-dim active:scale-[0.98]"
               >
-                {copied ? '✓ Copied!' : '📋 Copy text'}
+                {copied ? 'Copied' : 'Copy text'}
               </button>
               <button
                 onClick={handleDownload}
-                className="flex-1 rounded-lg bg-white/15 px-3 py-2 text-xs font-semibold transition hover:bg-white/25"
+                className="rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-dim transition hover:border-border-strong hover:text-ink"
               >
-                ⬇ Download .txt
+                Download .txt
               </button>
               <button
                 onClick={reset}
-                className="rounded-lg bg-white/15 px-3 py-2 text-xs font-semibold transition hover:bg-white/25"
+                className="col-span-2 rounded-lg px-3 py-1.5 text-[11px] font-medium text-faint transition hover:text-dim"
               >
-                ↺ New
+                New capture
               </button>
             </div>
-          </>
+          </div>
         )}
 
         {/* Error */}
         {stage === 'error' && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-            <p className="text-sm text-red-200">⚠️ {error}</p>
+          <div className="animate-fade-in flex flex-1 flex-col items-center justify-center gap-4 text-center">
+            <div className="grid h-12 w-12 place-items-center rounded-xl border border-danger/30 bg-danger/10 text-danger">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <p className="max-w-[280px] text-sm text-danger">{error}</p>
             <button
               onClick={reset}
-              className="rounded-lg bg-white/15 px-4 py-2 text-xs font-semibold transition hover:bg-white/25"
+              className="rounded-lg border border-border bg-surface px-4 py-2 text-xs font-semibold text-dim transition hover:border-border-strong hover:text-ink"
             >
               Try again
             </button>
@@ -315,7 +352,7 @@ function RegionOverlay({
   const scaleY = rectDom.height / img.naturalHeight;
   return (
     <div
-      className="pointer-events-none absolute border-2 border-amber-400 bg-amber-400/20"
+      className="pointer-events-none absolute rounded-sm border-2 border-accent bg-accent/15"
       style={{
         left: rect.x * scaleX,
         top: rect.y * scaleY,
